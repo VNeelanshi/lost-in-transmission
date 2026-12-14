@@ -2,6 +2,7 @@ import numpy as np
 from fastembed import TextEmbedding
 
 _model: TextEmbedding | None = None
+_cache: dict[str, np.ndarray] = {}
 
 
 def _get_model() -> TextEmbedding:
@@ -12,9 +13,13 @@ def _get_model() -> TextEmbedding:
 
 
 def embed(text: str) -> np.ndarray:
+    if text in _cache:
+        return _cache[text].copy()
     model = _get_model()
     vectors = list(model.embed([text]))
-    return np.array(vectors[0], dtype=np.float32)
+    vec = np.array(vectors[0], dtype=np.float32)
+    _cache[text] = vec
+    return vec.copy()
 
 
 def cosine_sim(a: np.ndarray, b: np.ndarray) -> float:
