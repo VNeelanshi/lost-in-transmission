@@ -20,9 +20,11 @@ def run_chain(
     base_url: str | None = None,
     n_hops: int | None = None,
     temperature: float | None = None,
+    model: str | None = None,
 ) -> Chain:
     n = n_hops if n_hops is not None else config.N_HOPS
     temp = temperature if temperature is not None else config.HOP_TEMPERATURE
+    hop_model = model or config.HOP_MODEL
     hops: list[HopResult] = [
         HopResult(hop=0, text=original, similarity=1.0, survival=1.0)
     ]
@@ -34,7 +36,7 @@ def run_chain(
         ]
         result = chat(
             messages,
-            model=config.HOP_MODEL,
+            model=hop_model,
             temperature=temp,
             api_key=api_key,
             base_url=base_url,
@@ -49,7 +51,7 @@ def run_chain(
         facts=facts,
         hops=hops,
         meta={
-            "hop_model": config.HOP_MODEL,
+            "hop_model": hop_model,
             "hop_temperature": temp,
             "prompt_version": PROMPT_VERSION,
             "date": date.today().isoformat(),

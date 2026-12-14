@@ -51,10 +51,10 @@ def _apply(chain: Chain, output: JudgeOutput) -> Chain:
     return chain.model_copy(update={"hops": updated})
 
 
-def _chat_judge(messages: list[dict], *, json_mode: bool, api_key, base_url) -> str:
+def _chat_judge(messages: list[dict], *, json_mode: bool, api_key, base_url, judge_model: str | None = None) -> str:
     result = chat(
         messages,
-        model=config.JUDGE_MODEL,
+        model=judge_model or config.JUDGE_MODEL,
         temperature=config.JUDGE_TEMPERATURE,
         json_mode=json_mode,
         max_tokens=_JUDGE_MAX_TOKENS,
@@ -64,14 +64,14 @@ def _chat_judge(messages: list[dict], *, json_mode: bool, api_key, base_url) -> 
     return result.text
 
 
-def _call_judge(messages: list[dict], *, api_key, base_url) -> JudgeOutput:
+def _call_judge(messages: list[dict], *, api_key, base_url, judge_model: str | None = None) -> JudgeOutput:
     """Make one judge call with json_mode fallback and one repair retry."""
     try:
-        raw = _chat_judge(messages, json_mode=True, api_key=api_key, base_url=base_url)
+        raw = _chat_judge(messages, json_mode=True, api_key=api_key, base_url=base_url, judge_model=judge_model)
     except LLMError as exc:
         if exc.kind != "bad_request":
             raise
-        raw = _chat_judge(messages, json_mode=False, api_key=api_key, base_url=base_url)
+        raw = _chat_judge(messages, json_mode=False, api_key=api_key, base_url=base_url, judge_model=judge_model)
 
     try:
         return _parse(raw)
@@ -88,7 +88,7 @@ def _call_judge(messages: list[dict], *, api_key, base_url) -> JudgeOutput:
                 ),
             },
         ]
-        raw2 = _chat_judge(repair, json_mode=False, api_key=api_key, base_url=base_url)
+        raw2 = _chat_judge(repair, json_mode=False, api_key=api_key, base_url=base_url, judge_model=judge_model)
         return _parse(raw2)
 
 
@@ -97,6 +97,7 @@ def judge_chain(
     *,
     api_key: str | None = None,
     base_url: str | None = None,
+    judge_model: str | None = None,
 ) -> Chain:
     """
     Run the judge on all hops of *chain*. Returns an updated Chain with verdicts filled in.
@@ -108,7 +109,7 @@ def judge_chain(
         {"role": "system", "content": JUDGE_SYSTEM},
         {"role": "user", "content": _user_message(chain)},
     ]
-    output = _call_judge(messages, api_key=api_key, base_url=base_url)
+    output = _call_judge(messages, api_key=api_key, base_url=base_url, judge_model=judge_model)
 
     # Detect truncation: hops where the model returned no verdicts.
     judged = {hj.hop for hj in output.hops if hj.verdicts}
@@ -119,7 +120,7 @@ def judge_chain(
             {"role": "system", "content": JUDGE_SYSTEM},
             {"role": "user", "content": _user_message(chain, hop_nums=missing)},
         ]
-        output2 = _call_judge(messages2, api_key=api_key, base_url=base_url)
+        output2 = _call_judge(messages2, api_key=api_key, base_url=base_url, judge_model=judge_model)
         # Merge: take missing-hop judgements from output2, keep the rest from output.
         extra = {hj.hop: hj for hj in output2.hops}
         merged = [hj if hj.hop not in missing or hj.verdicts else extra.get(hj.hop, hj)

@@ -13,14 +13,21 @@ def _parse(raw: str) -> FactList:
     return FactList.model_validate(data)
 
 
-def extract_facts(text: str, *, api_key: str | None = None, base_url: str | None = None) -> FactList:
+def extract_facts(
+    text: str,
+    *,
+    api_key: str | None = None,
+    base_url: str | None = None,
+    model: str | None = None,
+) -> FactList:
+    extract_model = model or config.JUDGE_MODEL
     messages = [
         {"role": "system", "content": EXTRACT_SYSTEM},
         {"role": "user", "content": f"<text>{text}</text>"},
     ]
     result = chat(
         messages,
-        model=config.JUDGE_MODEL,
+        model=extract_model,
         temperature=0,
         json_mode=True,
         api_key=api_key,
@@ -43,7 +50,7 @@ def extract_facts(text: str, *, api_key: str | None = None, base_url: str | None
         ]
         result2 = chat(
             repair,
-            model=config.JUDGE_MODEL,
+            model=extract_model,
             temperature=0,
             json_mode=True,
             api_key=api_key,
