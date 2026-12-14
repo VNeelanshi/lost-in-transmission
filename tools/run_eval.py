@@ -36,13 +36,13 @@ CLASSES = ["preserved", "distorted", "lost"]
 def _rescore_all() -> dict[str, Chain]:
     chains: dict[str, Chain] = {}
     for path in sorted(DEMO_DIR.glob("*.json")):
-        chain = Chain.model_validate_json(path.read_text())
+        chain = Chain.model_validate_json(path.read_text(encoding="utf-8"))
         print(f"Judging {chain.id} ...")
         chain = judge_chain(chain)
         chain = compute_survival(chain)
         chain = compute_similarity(chain)
         chain = compute_floor_similarity(chain)
-        path.write_text(chain.model_dump_json(indent=2))
+        path.write_text(chain.model_dump_json(indent=2), encoding="utf-8")
         chains[chain.id] = chain
 
         # Per-chain summary table
@@ -130,13 +130,12 @@ def _run_eval(chains: dict[str, Chain]) -> None:
             subset = [(j, t) for am, j, t in anchor_rows if am is hit_val]
             counts = [sum(1 for j, _ in subset if j == cls) for cls in CLASSES]
             print(f"{label:16s}" + "".join(f"{v:>12d}" for v in counts))
-        # Binary agreement: anchor_hit ↔ judge=preserved
         agree = sum(
             1 for am, j, _ in anchor_rows
             if (am and j == "preserved") or (not am and j != "preserved")
         )
         print(
-            f"\nBinary agreement (anchor_found↔preserved, anchor_gone↔other): "
+            f"\nBinary agreement (anchor_found=preserved, anchor_gone=other): "
             f"{agree}/{len(anchor_rows)} = {agree / len(anchor_rows):.3f}"
         )
 

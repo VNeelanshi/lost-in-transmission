@@ -57,7 +57,7 @@
       "text": "Riverside Mayor Patricia Holloway announced Tuesday that the city will spend 4.2 million dollars to renovate Creekside Park along the Elm River. The project, designed by local architect Marcus Webb, will add a 1,200-seat amphitheater and three new athletic fields. Construction is expected to start in March and take 14 months to complete. City Council member David Okafor cast the only dissenting vote at Monday's meeting, citing concerns about the project's cost.",
       "similarity": 1.0,
       "survival": 1.0,
-      "anchor_survival": null,
+      "anchor_survival": 1.0,
       "verdicts": {},
       "invented": []
     },
@@ -65,72 +65,144 @@
       "hop": 1,
       "text": "Hey, so the mayor, Patricia Holloway, just announced that Riverside is throwing $4.2 million at Creekside Park along the Elm River. The plan—sketched out by local architect Marcus Webb—will add a brand‑new 1,200‑seat amphitheater and three fresh athletic fields. Construction should kick off in March and wrap up in about 14 months. At the last council meeting, David Okafor was the lone voice against it, saying it was just too pricey.",
       "similarity": 0.9531437754631042,
-      "survival": null,
-      "anchor_survival": null,
-      "verdicts": {},
+      "survival": 0.875,
+      "anchor_survival": 0.7142857142857143,
+      "verdicts": {
+        "f1": "preserved",
+        "f2": "preserved",
+        "f3": "preserved",
+        "f4": "preserved",
+        "f5": "preserved",
+        "f6": "preserved",
+        "f7": "preserved",
+        "f8": "distorted"
+      },
       "invented": []
     },
     {
       "hop": 2,
       "text": "Patricia Holloway, the current mayor, announced that Riverside will devote $4.2 million to upgrades at Creekside Park along the Elm River.  The plan, designed by local architect Marcus Webb, will add a brand‑new 1,200‑seat amphitheater and three new athletic fields.  Construction is scheduled to start in March and finish in roughly 14 months.  At the most recent council meeting, David Okafor was the only councilmember to oppose the project, citing its high cost.",
       "similarity": 0.9702761173248291,
-      "survival": null,
-      "anchor_survival": null,
-      "verdicts": {},
+      "survival": 0.875,
+      "anchor_survival": 0.7142857142857143,
+      "verdicts": {
+        "f1": "preserved",
+        "f2": "preserved",
+        "f3": "preserved",
+        "f4": "preserved",
+        "f5": "preserved",
+        "f6": "preserved",
+        "f7": "preserved",
+        "f8": "distorted"
+      },
       "invented": []
     },
     {
       "hop": 3,
       "text": "Hey, guess what? Our mayor Patricia Holloway is putting $4.2 million into Creekside Park to spruce it up. They’re building a brand‑new 1,200‑seat amphitheater and three new athletic fields, thanks to local architect Marcus Webb. Construction starts in March and should wrap up in about 14 months. The only councilmember who’s not on board is David Okafor, who’s worried about the cost.",
       "similarity": 0.8744418025016785,
-      "survival": null,
-      "anchor_survival": null,
-      "verdicts": {},
+      "survival": 0.875,
+      "anchor_survival": 0.7142857142857143,
+      "verdicts": {
+        "f1": "preserved",
+        "f2": "preserved",
+        "f3": "preserved",
+        "f4": "preserved",
+        "f5": "preserved",
+        "f6": "preserved",
+        "f7": "preserved",
+        "f8": "distorted"
+      },
       "invented": []
     },
     {
       "hop": 4,
       "text": "Our mayor, Patricia Holloway, has earmarked $4.2 million to upgrade Creekside Park. The plans include a brand‑new 1,200‑seat amphitheater and three athletic fields, designed by local architect Marcus Webb. Construction will begin in March and is expected to finish in about fourteen months. The only council member who has expressed concerns about the cost is David Okafor.",
       "similarity": 0.8874791264533997,
-      "survival": null,
-      "anchor_survival": null,
-      "verdicts": {},
+      "survival": 0.875,
+      "anchor_survival": 0.5714285714285714,
+      "verdicts": {
+        "f1": "preserved",
+        "f2": "preserved",
+        "f3": "preserved",
+        "f4": "preserved",
+        "f5": "preserved",
+        "f6": "preserved",
+        "f7": "preserved",
+        "f8": "distorted"
+      },
       "invented": []
     },
     {
       "hop": 5,
       "text": "Hey, did you hear that the mayor, Patricia Holloway, is putting $4.2 million into Creekside Park? She’s planning a brand‑new amphitheater that seats 1,200 people, plus three sports fields. The design’s by local architect Marcus Webb, and construction kicks off in March with a finish around fourteen months later. The only council member sounding the alarm about the cost is David Okafor.",
       "similarity": 0.8611530661582947,
-      "survival": null,
-      "anchor_survival": null,
-      "verdicts": {},
+      "survival": 0.875,
+      "anchor_survival": 0.5714285714285714,
+      "verdicts": {
+        "f1": "preserved",
+        "f2": "preserved",
+        "f3": "preserved",
+        "f4": "preserved",
+        "f5": "preserved",
+        "f6": "preserved",
+        "f7": "preserved",
+        "f8": "distorted"
+      },
       "invented": []
     },
     {
       "hop": 6,
       "text": "So, Mayor Patricia Holloway’s planning to splash $4.2 million into Creekside Park. She’s going to build a fresh amphitheater that seats 1,200 people, plus add three sports fields. The design work is by local architect Marcus Webb, and construction is set to start in March, aiming to finish in about fourteen months. The only council member raising a red flag over the cost is David Okafor.",
       "similarity": 0.8733649253845215,
-      "survival": null,
-      "anchor_survival": null,
-      "verdicts": {},
+      "survival": 0.875,
+      "anchor_survival": 0.5714285714285714,
+      "verdicts": {
+        "f1": "preserved",
+        "f2": "preserved",
+        "f3": "preserved",
+        "f4": "preserved",
+        "f5": "preserved",
+        "f6": "preserved",
+        "f7": "preserved",
+        "f8": "distorted"
+      },
       "invented": []
     },
     {
       "hop": 7,
       "text": "Hey, just heard that Mayor Holloway’s putting $4.2 million into Creekside Park. She’s going to add a brand‑new amphitheater that can seat about 1,200 folks, plus three new sports fields. The plans are being sketched out by local architect Marcus Webb. Construction kicks off in March and should wrap up in roughly fourteen months. The only voice in council sounding a bit wary about the price tag is David Okafor.",
       "similarity": 0.856887936592102,
-      "survival": null,
-      "anchor_survival": null,
-      "verdicts": {},
+      "survival": 0.875,
+      "anchor_survival": 0.42857142857142855,
+      "verdicts": {
+        "f1": "preserved",
+        "f2": "preserved",
+        "f3": "preserved",
+        "f4": "preserved",
+        "f5": "preserved",
+        "f6": "preserved",
+        "f7": "preserved",
+        "f8": "distorted"
+      },
       "invented": []
     },
     {
       "hop": 8,
       "text": "City officials announced that Mayor Holloway has allocated $4.2 million for upgrades to Creekside Park. The budget will fund a new amphitheater capable of seating approximately 1,200 attendees, as well as the construction of three additional sports fields. Local architect Marcus Webb is tasked with designing the facilities. Work is set to begin in March, with an expected completion around fourteen months later. City Council member David Okafor expressed reservations about the overall cost of the project.",
       "similarity": 0.8801403641700745,
-      "survival": null,
-      "anchor_survival": null,
-      "verdicts": {},
+      "survival": 0.875,
+      "anchor_survival": 0.42857142857142855,
+      "verdicts": {
+        "f1": "preserved",
+        "f2": "preserved",
+        "f3": "preserved",
+        "f4": "preserved",
+        "f5": "preserved",
+        "f6": "preserved",
+        "f7": "preserved",
+        "f8": "distorted"
+      },
       "invented": []
     }
   ],

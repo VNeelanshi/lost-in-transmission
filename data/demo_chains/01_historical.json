@@ -57,7 +57,7 @@
       "text": "The Edmund Fitzgerald, a 729-foot ore carrier, sank in Lake Superior on November 10, 1975, during a violent storm. All 29 crew members were lost when the vessel vanished from radar at approximately 7:10 p.m. The ship had departed from Superior, Wisconsin, carrying 26,000 tons of taconite pellets destined for a steel mill in Detroit. The wreck was later discovered in two sections at a depth of 530 feet.",
       "similarity": 1.0,
       "survival": 1.0,
-      "anchor_survival": null,
+      "anchor_survival": 1.0,
       "verdicts": {},
       "invented": []
     },
@@ -65,72 +65,144 @@
       "hop": 1,
       "text": "The Edmund Fitzgerald was a giant 729‑foot ore ship that tragically disappeared in Lake Superior on the night of November 10, 1975, amid a fierce storm. All 29 crew members went down with the vessel when it vanished off the radar around 7:10 p.m. The ship had left Superior, Wisconsin, hauling about 26,000 tons of taconite pellets bound for a Detroit steel mill. Its wreck was later found broken into two pieces at a depth of roughly 530 feet.",
       "similarity": 0.9548793435096741,
-      "survival": null,
-      "anchor_survival": null,
-      "verdicts": {},
+      "survival": 1.0,
+      "anchor_survival": 0.8571428571428571,
+      "verdicts": {
+        "f1": "preserved",
+        "f2": "preserved",
+        "f3": "preserved",
+        "f4": "preserved",
+        "f5": "preserved",
+        "f6": "preserved",
+        "f7": "preserved",
+        "f8": "preserved"
+      },
       "invented": []
     },
     {
       "hop": 2,
       "text": "Hey, you heard about the Edmund Fitzgerald? It was a huge ore ship—about 729 feet long—that went down in Lake Superior on November 10, 1975, during a brutal storm. All 29 crew members were lost when the ship vanished from radar around 7:10 p.m. It had just left Superior, Wisconsin, carrying roughly 26,000 tons of taconite pellets to a Detroit steel mill. The wreck was later found broken into two pieces, sitting about 530 feet beneath the surface.",
       "similarity": 0.956938624382019,
-      "survival": null,
-      "anchor_survival": null,
-      "verdicts": {},
+      "survival": 0.5,
+      "anchor_survival": 0.8571428571428571,
+      "verdicts": {
+        "f1": "distorted",
+        "f2": "preserved",
+        "f3": "preserved",
+        "f4": "distorted",
+        "f5": "preserved",
+        "f6": "distorted",
+        "f7": "preserved",
+        "f8": "distorted"
+      },
       "invented": []
     },
     {
       "hop": 3,
       "text": "Did you ever hear the tale of the Edmund Fitzgerald? It was an enormous ore carrier—roughly 729 feet in length—that met its fate on Lake Superior on the evening of November 10, 1975 amid a fierce storm. The vessel departed from Superior, Wisconsin, with a cargo of about 26,000 tons of taconite pellets bound for a Detroit steel mill. At approximately 7:10 p.m., it vanished from radar, and all 29 crew members aboard were lost. Years later, the wreck was discovered broken into two sections, resting about 530 feet below the surface.",
       "similarity": 0.9663376808166504,
-      "survival": null,
-      "anchor_survival": null,
-      "verdicts": {},
+      "survival": 0.625,
+      "anchor_survival": 0.8571428571428571,
+      "verdicts": {
+        "f1": "distorted",
+        "f2": "preserved",
+        "f3": "preserved",
+        "f4": "preserved",
+        "f5": "preserved",
+        "f6": "distorted",
+        "f7": "preserved",
+        "f8": "distorted"
+      },
       "invented": []
     },
     {
       "hop": 4,
       "text": "Hey, you’ll never guess the story of that big ore carrier, the Edmund Fitzgerald. It was a massive ship—over 700 feet long—that met its doom on Lake Superior during a brutal storm on the night of November 10, 1975. It’d just left Superior, Wisconsin, hauling roughly 26,000 tons of taconite pellets to a Detroit steel mill. About 7:10 p.m. the ship vanished off the radar, and all 29 crew members were lost. Years later, divers found its wreck split into two pieces, lying around 530 feet below the water’s surface.",
       "similarity": 0.956673264503479,
-      "survival": null,
-      "anchor_survival": null,
-      "verdicts": {},
+      "survival": 0.625,
+      "anchor_survival": 0.8571428571428571,
+      "verdicts": {
+        "f1": "distorted",
+        "f2": "preserved",
+        "f3": "preserved",
+        "f4": "preserved",
+        "f5": "preserved",
+        "f6": "distorted",
+        "f7": "preserved",
+        "f8": "distorted"
+      },
       "invented": []
     },
     {
       "hop": 5,
       "text": "The Edmund Fitzgerald was an enormous ore carrier, stretching over 700 feet. On the night of 10 November 1975, amid a fierce storm on Lake Superior, the vessel met its tragic end. Departing from Superior, Wisconsin, she was transporting roughly 26,000 tons of taconite pellets to a steel mill in Detroit. At about 7:10 p.m., the ship disappeared from radar, and all 29 crew members were lost. Decades later, divers discovered the wreck, split into two parts, resting approximately 530 feet beneath the lake’s surface.",
       "similarity": 0.9664452075958252,
-      "survival": null,
-      "anchor_survival": null,
-      "verdicts": {},
+      "survival": 0.625,
+      "anchor_survival": 0.7142857142857143,
+      "verdicts": {
+        "f1": "distorted",
+        "f2": "preserved",
+        "f3": "preserved",
+        "f4": "preserved",
+        "f5": "preserved",
+        "f6": "distorted",
+        "f7": "preserved",
+        "f8": "distorted"
+      },
       "invented": []
     },
     {
       "hop": 6,
       "text": "Hey, remember the story of that massive ore carrier, the Edmund Fitzgerald? It was a behemoth—over 700 feet long—sailing across Lake Superior. Back on the night of November 10, 1975, a brutal storm rolled in, and the ship vanished from radar at about 7:10 p.m. It was carrying roughly 26,000 tons of taconite pellets from Superior, Wisconsin, to a steel mill in Detroit. Tragically, all 29 crew members were lost. Years later, divers found the wreck split in two, lying about 530 feet down in the lake.",
       "similarity": 0.9594245553016663,
-      "survival": null,
-      "anchor_survival": null,
-      "verdicts": {},
+      "survival": 0.625,
+      "anchor_survival": 0.8571428571428571,
+      "verdicts": {
+        "f1": "distorted",
+        "f2": "preserved",
+        "f3": "preserved",
+        "f4": "preserved",
+        "f5": "preserved",
+        "f6": "distorted",
+        "f7": "preserved",
+        "f8": "distorted"
+      },
       "invented": []
     },
     {
       "hop": 7,
       "text": "Picture a hulking ironclad, the Edmund Fitzgerald, slicing across Lake Superior at more than 700 feet long. On the night of November 10, 1975, a violent storm struck, and the vessel vanished from radar around 7:10 p.m. It was carrying roughly 26,000 tons of taconite pellets from Superior, Wisconsin, to a steel mill in Detroit, and all 29 crew members were lost. Years later, divers uncovered the wreck, split in two, lying about 530 feet below the surface.",
       "similarity": 0.9238224029541016,
-      "survival": null,
-      "anchor_survival": null,
-      "verdicts": {},
+      "survival": 0.625,
+      "anchor_survival": 0.8571428571428571,
+      "verdicts": {
+        "f1": "distorted",
+        "f2": "preserved",
+        "f3": "preserved",
+        "f4": "preserved",
+        "f5": "preserved",
+        "f6": "distorted",
+        "f7": "preserved",
+        "f8": "distorted"
+      },
       "invented": []
     },
     {
       "hop": 8,
       "text": "Imagine a huge steel beast—about 700 feet long—roaming Lake Superior. On the night of November 10, 1975, a brutal storm hit, and by about 7:10 p.m. the ship disappeared from the radar. It was hauling roughly 26,000 tons of taconite pellets from Superior, Wisconsin, bound for a Detroit steel mill, and every one of the 29 crew members went down with it. Years later, divers found the wreck, split in half, resting around 530 feet beneath the water’s surface.",
       "similarity": 0.8397290110588074,
-      "survival": null,
-      "anchor_survival": null,
-      "verdicts": {},
+      "survival": 0.625,
+      "anchor_survival": 0.8571428571428571,
+      "verdicts": {
+        "f1": "distorted",
+        "f2": "preserved",
+        "f3": "preserved",
+        "f4": "preserved",
+        "f5": "preserved",
+        "f6": "distorted",
+        "f7": "preserved",
+        "f8": "distorted"
+      },
       "invented": []
     }
   ],
