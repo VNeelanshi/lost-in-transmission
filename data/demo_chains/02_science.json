@@ -1,0 +1,138 @@
+{
+  "id": "02_science",
+  "original": "Each of the human body's approximately 37 trillion cells contains a complete copy of the genome, which consists of roughly 3 billion base pairs. If a single DNA strand from one cell were stretched out, it would measure about 2 meters in length. An international consortium completed the first full sequencing of the human genome in 2003 at a cost of approximately 2.7 billion dollars, a project that took over a decade to finish.",
+  "facts": [
+    {
+      "id": "f1",
+      "text": "The human body has approximately 37 trillion cells.",
+      "type": "number",
+      "anchor": "37 trillion"
+    },
+    {
+      "id": "f2",
+      "text": "Each cell contains a complete copy of the genome.",
+      "type": "relation",
+      "anchor": null
+    },
+    {
+      "id": "f3",
+      "text": "The human genome consists of roughly 3 billion base pairs.",
+      "type": "number",
+      "anchor": "3 billion"
+    },
+    {
+      "id": "f4",
+      "text": "A single DNA strand from one cell stretched out would measure about 2 meters in length.",
+      "type": "number",
+      "anchor": "2 meters"
+    },
+    {
+      "id": "f5",
+      "text": "The first full sequencing of the human genome was completed in 2003.",
+      "type": "number",
+      "anchor": "2003"
+    },
+    {
+      "id": "f6",
+      "text": "The sequencing project cost approximately 2.7 billion dollars.",
+      "type": "number",
+      "anchor": "2.7 billion"
+    },
+    {
+      "id": "f7",
+      "text": "The sequencing project took over a decade to finish.",
+      "type": "relation",
+      "anchor": null
+    }
+  ],
+  "hops": [
+    {
+      "hop": 0,
+      "text": "Each of the human body's approximately 37 trillion cells contains a complete copy of the genome, which consists of roughly 3 billion base pairs. If a single DNA strand from one cell were stretched out, it would measure about 2 meters in length. An international consortium completed the first full sequencing of the human genome in 2003 at a cost of approximately 2.7 billion dollars, a project that took over a decade to finish.",
+      "similarity": 1.0,
+      "survival": 1.0,
+      "anchor_survival": null,
+      "verdicts": {},
+      "invented": []
+    },
+    {
+      "hop": 1,
+      "text": "Did you know that every single one of our cells carries a full copy of the genome—about 3 billion base pairs? If you uncoiled a single strand from any cell, it would stretch to roughly 2 metres. The first complete human genome was finished in 2003 by an international team, costing about $2.7 billion and taking more than ten years.",
+      "similarity": 0.9446841478347778,
+      "survival": null,
+      "anchor_survival": null,
+      "verdicts": {},
+      "invented": []
+    },
+    {
+      "hop": 2,
+      "text": "Hey, did you know that every single one of our cells actually contains a complete copy of our DNA—about 3 billion base pairs? If you could stretch out one of those strands, it would be roughly 2 metres long. The very first full human genome was pieced together in 2003 by an international group, costing around $2.7 billion and taking more than ten years.",
+      "similarity": 0.9458285570144653,
+      "survival": null,
+      "anchor_survival": null,
+      "verdicts": {},
+      "invented": []
+    },
+    {
+      "hop": 3,
+      "text": "It is a fact that each one of our cells carries a complete copy of human DNA—some 3 billion base pairs in total. If that strand were laid out end‑to‑end, it would measure around two metres in length. The first full human genome was assembled in 2003 by an international consortium, a project that cost roughly $2.7 billion and spanned more than ten years.",
+      "similarity": 0.9549857378005981,
+      "survival": null,
+      "anchor_survival": null,
+      "verdicts": {},
+      "invented": []
+    },
+    {
+      "hop": 4,
+      "text": "Every single cell in our body holds the entire human DNA blueprint—about 3 billion base pairs. If you stretched that out end‑to‑end, it’d reach roughly two metres. The first complete human genome came together in 2003, thanks to a global team that spent more than a decade and about $2.7 billion to finish the job.",
+      "similarity": 0.9161000847816467,
+      "survival": null,
+      "anchor_survival": null,
+      "verdicts": {},
+      "invented": []
+    },
+    {
+      "hop": 5,
+      "text": "Imagine every cell in your body as a tiny library, holding the entire human DNA “book” – about 3 billion base‑pair pages. If you unfolded every single one end to end, it’d stretch to roughly two metres. The first time we nailed down the entire human genome all at once was back in 2003, after a decade‑long, worldwide effort that cost around $2.7 billion.",
+      "similarity": 0.898157000541687,
+      "survival": null,
+      "anchor_survival": null,
+      "verdicts": {},
+      "invented": []
+    },
+    {
+      "hop": 6,
+      "text": "Picture every single cell in your body as a tiny, personal library. Each of those little stacks holds the whole human DNA “book” – a whopping 3 billion base‑pair pages. If you were to lay every page out one after another, it would stretch about two metres in length. The first time scientists managed to map the entire human genome all at once was in 2003, after a decade‑long, global project that cost roughly $2.7 billion.",
+      "similarity": 0.8909468054771423,
+      "survival": null,
+      "anchor_survival": null,
+      "verdicts": {},
+      "invented": []
+    },
+    {
+      "hop": 7,
+      "text": "Think of every cell as a little bookshop that holds the entire human DNA—about 3 billion base‑pair “pages.”  If you lined all those pages up end to end, they'd stretch roughly two metres.  The first time scientists put the whole genome on a single map happened in 2003, after a decade‑long, worldwide effort that cost around $2.7 billion.",
+      "similarity": 0.8847952485084534,
+      "survival": null,
+      "anchor_survival": null,
+      "verdicts": {},
+      "invented": []
+    },
+    {
+      "hop": 8,
+      "text": "Picture every cell as a little bookstore that carries the whole human DNA—roughly 3 billion base‑pair “pages.”  If you laid those pages side‑by‑side, they'd stretch for about two metres.  The first time scientists plotted the entire genome on a single map was in 2003, after ten years of worldwide collaboration that cost around $2.7 billion.",
+      "similarity": 0.879541277885437,
+      "survival": null,
+      "anchor_survival": null,
+      "verdicts": {},
+      "invented": []
+    }
+  ],
+  "floor_similarity": 0.25572893023490906,
+  "meta": {
+    "hop_model": "openai/gpt-oss-20b",
+    "hop_temperature": 1.0,
+    "prompt_version": "v1",
+    "date": "2026-12-14"
+  }
+}

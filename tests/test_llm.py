@@ -21,6 +21,8 @@ class _FakeResponse:
         self.status_code = status_code
         self.headers = headers or {}
         self.request = MagicMock()
+        self.history = []
+        self.next_request = None
 
 
 # ---------------------------------------------------------------------------
