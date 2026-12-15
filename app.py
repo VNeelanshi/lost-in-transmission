@@ -6,6 +6,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from lit import budget, config
+from lit.budget import server_cap_error
 from lit.chain import run_chain
 from lit.extract import extract_facts
 from lit.funfacts import FUNFACTS
@@ -13,6 +14,7 @@ from lit.judge import judge_chain
 from lit.llm import LLMError
 from lit.metrics import (
     compute_floor_similarity,
+    compute_game_score,
     compute_similarity,
     compute_survival,
     gap_flag,
@@ -48,6 +50,14 @@ _DEFAULTS: dict = {
     "byok_judge_model": "",
     "_session_runs_server": 0,
     "_session_runs_byok": 0,
+    # Game tab
+    "game_text": "",
+    "game_name": "",
+    "game_running": False,
+    "game_error": None,
+    "game_chain": None,
+    "game_score": None,
+    "game_added_to_lb": False,
 }
 for _k, _v in _DEFAULTS.items():
     if _k not in st.session_state:
@@ -261,6 +271,49 @@ def _render_charts(chain: Chain) -> None:
                 st.warning("Invented claims: " + "; ".join(hop.invented))
 
 
+# ── leaderboard (shared across all sessions; resets on restart) ───────────────
+
+@st.cache_resource
+def _get_leaderboard() -> list[dict]:
+    return []
+
+
+def _add_to_leaderboard(lb: list[dict], name: str, score: int) -> None:
+    lb.append({"name": name, "score": score})
+    lb.sort(key=lambda x: x["score"], reverse=True)
+    del lb[10:]
+
+
+# ── game run callback ─────────────────────────────────────────────────────────
+
+def _do_game_run() -> None:
+    st.session_state.game_chain = None
+    st.session_state.game_score = None
+    st.session_state.game_error = None
+    st.session_state.game_running = False
+    st.session_state.game_added_to_lb = False
+
+    text = st.session_state.get("game_text", "").strip()
+    wc = len(text.split())
+    if wc < 30 or wc > 80:
+        st.session_state.game_error = (
+            f"Text must be 30–80 words (yours has {wc}). Trim or expand it and try again."
+        )
+        return
+
+    err = server_cap_error(
+        st.session_state["_session_runs_server"],
+        config.SESSION_RUN_CAP,
+        budget.daily_runs("server"),
+        config.DAILY_RUN_CAP,
+    )
+    if err:
+        st.session_state.game_error = err
+        return
+
+    st.session_state.game_running = True
+
+
 # ── tabs ──────────────────────────────────────────────────────────────────────
 
 tab_demo, tab_analyze, tab_game = st.tabs(["Demo", "Analyze", "Game"])
@@ -418,4 +471,135 @@ with tab_analyze:
 
 # ---- Game tab ---------------------------------------------------------------
 with tab_game:
-    st.info("Game mode coming in M5.")
+    st.caption("How many facts can your text survive? Run the 8-hop chain and find out.")
+
+    if not config.LLM_API_KEY:
+        st.info(
+            "Game mode uses a server API key that hasn't been configured here. "
+            "Use the **Analyze** tab with your own key instead."
+        )
+    else:
+        st.text_input(
+            "Your name (optional — shown on the leaderboard)",
+            key="game_name",
+            placeholder="Anonymous",
+        )
+        st.text_area(
+            "Your text (30–80 words)",
+            height=130,
+            key="game_text",
+            placeholder="Paste 30–80 words here…",
+        )
+        st.caption(
+            "Your text is sent to the AI provider. Don't paste private or confidential information."
+        )
+
+        st.button("Play", on_click=_do_game_run, type="primary")
+
+        if st.session_state.game_error:
+            st.error(st.session_state.game_error)
+
+        if st.session_state.get("game_running"):
+            text = st.session_state.get("game_text", "").strip()
+            try:
+                with st.status("Running your chain…", expanded=True) as _gstatus:
+                    _gprogress = st.progress(0)
+
+                    _gstatus.update(label="Step 1 of 11: Extracting facts")
+                    _gprogress.progress(1 / 11)
+                    _gfacts = extract_facts(
+                        text,
+                        api_key=config.LLM_API_KEY,
+                        base_url=config.LLM_BASE_URL,
+                        model=config.JUDGE_MODEL,
+                    )
+                    if len(_gfacts.facts) < 5:
+                        raise ValueError(
+                            f"Only {len(_gfacts.facts)} fact(s) found in your text "
+                            f"(need at least 5). Try adding more specific details."
+                        )
+                    st.write(f"Found {len(_gfacts.facts)} facts.")
+
+                    def _on_game_hop(hop_num: int, hop_text: str) -> None:
+                        step = hop_num + 1
+                        _gstatus.update(label=f"Step {step} of 11: Hop {hop_num}")
+                        _gprogress.progress(step / 11)
+                        preview = hop_text[:120] + ("…" if len(hop_text) > 120 else "")
+                        st.write(f"**Hop {hop_num}:** {preview}")
+
+                    _gchain = run_chain(
+                        text,
+                        _gfacts.facts,
+                        chain_id="game",
+                        api_key=config.LLM_API_KEY,
+                        base_url=config.LLM_BASE_URL,
+                        model=config.HOP_MODEL,
+                        temperature=config.GAME_HOP_TEMPERATURE,
+                        on_hop=_on_game_hop,
+                    )
+
+                    _gstatus.update(label="Step 10 of 11: Judging facts")
+                    _gprogress.progress(10 / 11)
+                    _gchain = compute_similarity(_gchain)
+                    _gchain = compute_floor_similarity(_gchain)
+                    _gchain = judge_chain(
+                        _gchain,
+                        api_key=config.LLM_API_KEY,
+                        base_url=config.LLM_BASE_URL,
+                        judge_model=config.JUDGE_MODEL,
+                    )
+
+                    _gstatus.update(label="Step 11 of 11: Scoring")
+                    _gprogress.progress(1.0)
+                    _gchain = compute_survival(_gchain)
+
+                    _hop8 = next((h for h in _gchain.hops if h.hop == config.N_HOPS), None)
+                    _surv8 = (_hop8.survival or 0.0) if _hop8 else 0.0
+                    _inv8 = len(_hop8.invented) if _hop8 else 0
+                    _gscore = compute_game_score(_surv8, _inv8)
+
+                    _gstatus.update(label="Done!", state="complete")
+
+                st.session_state.game_chain = _gchain
+                st.session_state.game_score = _gscore
+                budget.increment_run("server")
+                st.session_state["_session_runs_server"] += 1
+
+            except ValueError as exc:
+                st.session_state.game_error = str(exc)
+                st.error(str(exc))
+            except LLMError as exc:
+                st.session_state.game_error = exc.message
+                st.error(exc.message)
+            finally:
+                st.session_state.game_running = False
+
+        if st.session_state.game_chain is not None:
+            _gscore = st.session_state.game_score
+            st.metric("Your score", _gscore, help="max(0, round(100 × survival) − 5 × invented)")
+            st.caption(
+                "⚠️ Chains are noisy — LLM output doesn't reproduce exactly, "
+                "so your score will vary run to run."
+            )
+            _render_charts(st.session_state.game_chain)
+
+            st.divider()
+            _lb = _get_leaderboard()
+            st.subheader("🏆 Leaderboard — top 10")
+            st.caption("Resets when the app restarts — no database.")
+
+            if not st.session_state.game_added_to_lb:
+                if st.button("Add my score to the leaderboard"):
+                    _lbname = st.session_state.get("game_name", "").strip() or "Anonymous"
+                    _add_to_leaderboard(_lb, _lbname, _gscore)
+                    st.session_state.game_added_to_lb = True
+                    st.rerun()
+
+            if _lb:
+                import pandas as pd
+                _lbdf = pd.DataFrame(_lb, columns=["name", "score"])
+                _lbdf.index = _lbdf.index + 1
+                _lbdf.index.name = "rank"
+                st.dataframe(_lbdf, use_container_width=True)
+            else:
+                st.caption("No scores yet — be the first!")

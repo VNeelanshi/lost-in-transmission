@@ -82,6 +82,11 @@ def compute_survival(chain: Chain) -> Chain:
 # Gap flag
 # ---------------------------------------------------------------------------
 
+def compute_game_score(survival: float, invented_count: int) -> int:
+    """Score = max(0, round(100 * survival) - 5 * invented_count)."""
+    return max(0, round(100 * survival) - 5 * invented_count)
+
+
 def gap_flag(
     hop: HopResult,
     *,

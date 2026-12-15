@@ -39,3 +39,20 @@ def increment_run(key: str = "server") -> int:
 def daily_runs(key: str = "server") -> int:
     today = datetime.date.today().isoformat()
     return _daily_runs[f"{today}:{key}"]
+
+
+def server_cap_error(
+    session_runs: int,
+    session_cap: int,
+    daily_runs_count: int,
+    daily_cap: int,
+) -> str | None:
+    """Return a user-facing error string if a cap is exceeded, else None."""
+    if session_runs >= session_cap:
+        return (
+            f"You've used {session_cap} free runs this session — "
+            "come back tomorrow, or use your own key in Analyze mode."
+        )
+    if daily_runs_count >= daily_cap:
+        return "Daily free quota used up — come back tomorrow, or use your own key."
+    return None
