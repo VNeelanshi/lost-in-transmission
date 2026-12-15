@@ -21,6 +21,7 @@ def run_chain(
     n_hops: int | None = None,
     temperature: float | None = None,
     model: str | None = None,
+    on_hop: "((int, str) -> None) | None" = None,
 ) -> Chain:
     n = n_hops if n_hops is not None else config.N_HOPS
     temp = temperature if temperature is not None else config.HOP_TEMPERATURE
@@ -43,6 +44,8 @@ def run_chain(
         )
         hop_text = _strip_text_tags(result.text)
         hops.append(HopResult(hop=i, text=hop_text))
+        if on_hop is not None:
+            on_hop(i, hop_text)
         current = hop_text
 
     return Chain(

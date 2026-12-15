@@ -8,6 +8,7 @@ import streamlit as st
 from lit import budget, config
 from lit.chain import run_chain
 from lit.extract import extract_facts
+from lit.funfacts import FUNFACTS
 from lit.judge import judge_chain
 from lit.llm import LLMError
 from lit.metrics import (
@@ -26,10 +27,20 @@ st.caption(
     "Watch embedding similarity stay high while facts quietly disappear."
 )
 
+st.info(
+    "A fun side project about how meaning drifts when AI rewrites text. "
+    "Please don't paste private, personal, or confidential information into the text box: "
+    "your text is sent to an AI provider (Groq by default). "
+    "If you use your own API key, enter it only in the key field. "
+    "It is kept for your session only and never saved.",
+    icon="🔒",
+)
+
 # ── session state ─────────────────────────────────────────────────────────────
 _DEFAULTS: dict = {
     "analyze_chain": None,
     "analyze_error": None,
+    "analyze_running": False,
     "byok_provider": "Groq",
     "byok_key": "",
     "byok_custom_url": "",
@@ -49,6 +60,12 @@ _CHAIN_DISPLAY = {
     f.stem: f.stem.split("_", 1)[1].replace("_", " ").title()
     for f in _CHAIN_FILES
 }
+
+# ── sample texts ──────────────────────────────────────────────────────────────
+_SAMPLES_PATH = Path(__file__).parent / "data" / "samples.json"
+_SAMPLES: list[dict] = json.loads(_SAMPLES_PATH.read_text(encoding="utf-8"))
+_SAMPLE_TITLES = ["(choose a sample)"] + [s["title"] for s in _SAMPLES]
+_SAMPLE_MAP = {s["title"]: s["text"] for s in _SAMPLES}
 
 
 def _load_chain(path: Path) -> Chain:
@@ -76,11 +93,20 @@ def _resolve_byok() -> tuple[str | None, str, str, str]:
     return api_key, base_url, hop_model, judge_model
 
 
-# ── run callback ──────────────────────────────────────────────────────────────
+# ── sample callback ───────────────────────────────────────────────────────────
+
+def _load_sample() -> None:
+    sel = st.session_state.get("sample_select", "(choose a sample)")
+    if sel and sel != "(choose a sample)":
+        st.session_state["analyze_text"] = _SAMPLE_MAP[sel]
+
+
+# ── run callback (validation + flag only) ────────────────────────────────────
 
 def _do_run() -> None:
     st.session_state.analyze_chain = None
     st.session_state.analyze_error = None
+    st.session_state.analyze_running = False
 
     text = st.session_state.get("analyze_text", "").strip()
     wc = len(text.split())
@@ -91,18 +117,15 @@ def _do_run() -> None:
         )
         return
 
-    api_key, base_url, hop_model, judge_model = _resolve_byok()
     using_byok_key = bool(st.session_state.get("byok_key", "").strip())
 
     if using_byok_key:
-        # Sanity cap for BYOK
         if st.session_state["_session_runs_byok"] >= 10:
             st.session_state.analyze_error = (
                 "You've used 10 runs with your own key this session — that's the per-session sanity limit."
             )
             return
     else:
-        # Server-key caps
         if st.session_state["_session_runs_server"] >= config.SESSION_RUN_CAP:
             st.session_state.analyze_error = (
                 f"You've used {config.SESSION_RUN_CAP} free runs this session. "
@@ -115,34 +138,7 @@ def _do_run() -> None:
             )
             return
 
-    try:
-        fact_list = extract_facts(
-            text, api_key=api_key, base_url=base_url, model=judge_model
-        )
-        chain = run_chain(
-            text,
-            fact_list.facts,
-            chain_id="user",
-            api_key=api_key,
-            base_url=base_url,
-            model=hop_model,
-        )
-        chain = compute_similarity(chain)
-        chain = compute_floor_similarity(chain)
-        chain = judge_chain(
-            chain, api_key=api_key, base_url=base_url, judge_model=judge_model
-        )
-        chain = compute_survival(chain)
-        st.session_state.analyze_chain = chain
-
-        if using_byok_key:
-            st.session_state["_session_runs_byok"] += 1
-        else:
-            budget.increment_run("server")
-            st.session_state["_session_runs_server"] += 1
-
-    except LLMError as exc:
-        st.session_state.analyze_error = exc.message
+    st.session_state.analyze_running = True
 
 
 # ── chart renderer ────────────────────────────────────────────────────────────
@@ -289,12 +285,20 @@ with tab_demo:
 with tab_analyze:
     st.caption("Paste 30–80 words to run a live paraphrase chain.")
 
+    st.selectbox(
+        "Try a sample",
+        _SAMPLE_TITLES,
+        key="sample_select",
+        on_change=_load_sample,
+    )
+
     st.text_area(
         "Your text",
         height=130,
         key="analyze_text",
         placeholder="Paste 30–80 words here…",
     )
+    st.caption("Your text is sent to the AI provider. Don't paste private or confidential information.")
 
     with st.expander("Use my own key"):
         st.radio(
@@ -310,7 +314,13 @@ with tab_analyze:
             st.caption("Base URL: `https://generativelanguage.googleapis.com/v1beta/openai/`")
         else:
             st.text_input("Custom base URL", key="byok_custom_url", placeholder="https://…")
-        st.text_input("API key", type="password", key="byok_key")
+        st.text_input(
+            "API key",
+            type="password",
+            key="byok_key",
+            help="Kept in your browser session only — never saved or logged.",
+        )
+        st.caption("Your key is kept for this session only and never saved.")
         col1, col2 = st.columns(2)
         with col1:
             st.text_input("Hop model", key="byok_hop_model", placeholder=config.HOP_MODEL)
@@ -324,6 +334,80 @@ with tab_analyze:
 
     if st.session_state.analyze_error:
         st.error(st.session_state.analyze_error)
+
+    # ── live analysis with progress ──────────────────────────────────────────
+    if st.session_state.get("analyze_running"):
+        text = st.session_state.get("analyze_text", "").strip()
+        api_key, base_url, hop_model, judge_model = _resolve_byok()
+        using_byok_key = bool(st.session_state.get("byok_key", "").strip())
+
+        try:
+            with st.status(
+                "Usually takes 20–60 seconds on the free tier.", expanded=True
+            ) as _status:
+                _progress = st.progress(0)
+
+                # Step 1: Extract facts
+                _status.update(label="Step 1 of 11: Extract facts")
+                _progress.progress(1 / 11)
+                st.caption(f"💡 {FUNFACTS[0]}")
+                fact_list = extract_facts(
+                    text, api_key=api_key, base_url=base_url, model=judge_model
+                )
+                st.write(f"Found {len(fact_list.facts)} facts.")
+
+                # Steps 2–9: Hops 1–8 (via on_hop callback)
+                def _on_hop(hop_num: int, hop_text: str) -> None:
+                    step = hop_num + 1
+                    _status.update(label=f"Step {step} of 11: Hop {hop_num}")
+                    _progress.progress(step / 11)
+                    st.caption(f"💡 {FUNFACTS[step % len(FUNFACTS)]}")
+                    preview = hop_text[:140] + ("…" if len(hop_text) > 140 else "")
+                    st.write(f"**Hop {hop_num}:** {preview}")
+
+                _chain = run_chain(
+                    text,
+                    fact_list.facts,
+                    chain_id="user",
+                    api_key=api_key,
+                    base_url=base_url,
+                    model=hop_model,
+                    on_hop=_on_hop,
+                )
+
+                # Step 10: Compute similarity + judge
+                _status.update(label="Step 10 of 11: Judging facts")
+                _progress.progress(10 / 11)
+                st.caption(f"💡 {FUNFACTS[9 % len(FUNFACTS)]}")
+                _chain = compute_similarity(_chain)
+                _chain = compute_floor_similarity(_chain)
+                _chain = judge_chain(
+                    _chain, api_key=api_key, base_url=base_url, judge_model=judge_model
+                )
+                st.write("Facts judged.")
+
+                # Step 11: Score
+                _status.update(label="Step 11 of 11: Scoring")
+                _progress.progress(1.0)
+                st.caption(f"💡 {FUNFACTS[10 % len(FUNFACTS)]}")
+                _chain = compute_survival(_chain)
+
+                _status.update(label="Analysis complete!", state="complete")
+
+            st.session_state.analyze_chain = _chain
+
+            if using_byok_key:
+                st.session_state["_session_runs_byok"] += 1
+            else:
+                budget.increment_run("server")
+                st.session_state["_session_runs_server"] += 1
+
+        except LLMError as exc:
+            st.session_state.analyze_error = exc.message
+            st.error(exc.message)
+
+        finally:
+            st.session_state.analyze_running = False
 
     if st.session_state.analyze_chain is not None:
         _chain = st.session_state.analyze_chain
