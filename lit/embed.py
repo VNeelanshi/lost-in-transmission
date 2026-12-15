@@ -1,15 +1,24 @@
 import numpy as np
 from fastembed import TextEmbedding
 
-_model: TextEmbedding | None = None
 _cache: dict[str, np.ndarray] = {}
 
 
-def _get_model() -> TextEmbedding:
-    global _model
-    if _model is None:
-        _model = TextEmbedding("BAAI/bge-small-en-v1.5")
-    return _model
+def _make_model() -> TextEmbedding:
+    return TextEmbedding("BAAI/bge-small-en-v1.5")
+
+
+try:
+    import streamlit as st
+
+    _get_model = st.cache_resource(_make_model)
+except ImportError:
+    _fallback: list[TextEmbedding] = []
+
+    def _get_model() -> TextEmbedding:  # type: ignore[misc]
+        if not _fallback:
+            _fallback.append(_make_model())
+        return _fallback[0]
 
 
 def embed(text: str) -> np.ndarray:
