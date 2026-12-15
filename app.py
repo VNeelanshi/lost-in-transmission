@@ -343,7 +343,7 @@ with tab_analyze:
 
         try:
             with st.status(
-                "Usually takes 20–60 seconds on the free tier.", expanded=True
+                "Usually takes 12–15 seconds on the free tier.", expanded=True
             ) as _status:
                 _progress = st.progress(0)
 
