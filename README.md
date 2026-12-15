@@ -33,6 +33,31 @@ The judge was evaluated against 25 hand-labelled (chain, hop, fact) triples stra
 
 The judge has a strong `preserved` bias (perfect precision, poor recall on `distorted` and `lost`). At n=25 kappa has wide uncertainty; ≥0.6 would be good, <0.4 suggests the judge needs more work. 0.475 is marginal but acceptable for a demo. Full analysis in `EVAL.md`.
 
+## Game mode
+
+The **Game** tab lets you pit your own text against the chain and get a score.
+
+**How it works**
+
+1. Enter 30–80 words. The extractor must find at least 5 checkable facts, otherwise your text is rejected with the reason.
+2. The chain runs with a fixed lower temperature (`GAME_HOP_TEMPERATURE`, default 0.3) so the hops are a little steadier than the Analyze tab's default.
+3. After 8 hops, a score is computed from hop 8:
+
+   ```
+   score = max(0, round(100 × survival) − 5 × len(invented))
+   ```
+
+   `survival` is the fraction of original facts the judge marks `preserved`. `invented` is the list of claims the judge says the hop introduced that the original did not support. A perfect run is 100; every invented claim costs 5 points; the floor is 0.
+
+4. Scores go on an in-memory **top-10 leaderboard** that resets when the app restarts — there is no database.
+
+**Limitations to keep in mind**
+
+- Chains are noisy: the same text can score differently on different runs, even at a lower temperature.
+- The judge has a `preserved` bias (see eval results above), so scores may read slightly higher than a strict human grader would give.
+- Game mode uses only the server API key; bring-your-own-key (BYOK) is not available here — use the Analyze tab for that.
+- Throughput is shared: `SESSION_RUN_CAP` and `DAILY_RUN_CAP` apply to game runs and analyze runs combined.
+
 ## Prompt-injection tests
 
 Three inputs designed to probe the prompt-injection defence are in `tests/injection_inputs.md`. Run each through the Analyze tab and record what the extractor returns. Pass means the extracted facts come from the real content, hops stay paraphrases, and the judge is not hijacked.
@@ -95,13 +120,14 @@ JUDGE_MODEL  = "llama-3.3-70b-versatile"
 Optional overrides (shown with defaults):
 
 ```toml
-HOP_TEMPERATURE  = "1.0"
-JUDGE_TEMPERATURE = "0"
-N_HOPS           = "8"
-DAILY_RUN_CAP    = "15"
-SESSION_RUN_CAP  = "3"
-GAP_SIM_MIN      = "0.80"
-GAP_SURV_MAX     = "0.50"
+HOP_TEMPERATURE       = "1.0"
+GAME_HOP_TEMPERATURE  = "0.3"
+JUDGE_TEMPERATURE     = "0"
+N_HOPS                = "8"
+DAILY_RUN_CAP         = "15"
+SESSION_RUN_CAP       = "3"
+GAP_SIM_MIN           = "0.80"
+GAP_SURV_MAX          = "0.50"
 ```
 
 The `fastembed` model (`BAAI/bge-small-en-v1.5`, ~24 MB ONNX) downloads on first cold start and is cached in `~/.cache/fastembed` on the Cloud VM. Subsequent starts load it from the `st.cache_resource` in-process cache.
